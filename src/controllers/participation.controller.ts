@@ -191,3 +191,44 @@ export const getEventParticipants = asyncHandler(async (req: AuthRequest, res: R
 
   res.json(new ApiResponse(200, { participants }));
 });
+
+export const confirmParticipation = asyncHandler(async (req: AuthRequest, res: Response) => {
+  const { id } = req.params;
+  const userId = req.user!.id;
+
+  // Vérifier que la participation existe
+  const [participation] = await db
+    .select({
+      id: participations.id,
+      userId: participations.userId,
+      eventId: participations.eventId,
+      status: participations.status,
+    })
+    .from(participations)
+    .where(eq(participations.id, id));
+
+  if (!participation) {
+    throw new ApiError(404, 'Participation non trouvée');
+  }
+
+  // Vérifier que l'utilisateur est l'organisateur de l'événement
+  const [event] = await db
+    .select({ organizerId: events.organizerId })
+    .from(events)
+    .where(eq(events.id, Number(participation.eventId)));
+
+  if (!event || event.organizerId !== Number(userId)) {
+    throw new ApiError(403, 'Vous n\'êtes pas autorisé à confirmer cette participation');
+  }
+
+  // Mettre à jour le statut de la participation
+  await db
+    .update(participations)
+    .set({ 
+      status: 'confirmed',
+      updatedAt: new Date()
+    })
+    .where(eq(participations.id, id));
+
+  res.json(new ApiResponse(200, null, 'Participation confirmée avec succès'));
+});

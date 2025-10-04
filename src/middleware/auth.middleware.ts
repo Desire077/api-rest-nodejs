@@ -14,8 +14,6 @@ export interface AuthRequest extends Request {
     firstName: string;
     lastName: string;
   };
-  file?: Express.Multer.File;
-  files?: Express.Multer.File[];
 }
 
 export const authenticateToken = async (

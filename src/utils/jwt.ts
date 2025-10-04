@@ -7,17 +7,17 @@ export interface JwtPayload {
 }
 
 export const generateTokens = (payload: JwtPayload) => {
-  const accessToken = jwt.sign(payload, process.env.JWT_SECRET!, {
+  const accessToken = jwt.sign(payload, process.env.JWT_SECRET as string, {
     expiresIn: process.env.JWT_EXPIRES_IN || '1h',
-  });
-
-  const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET!, {
+  } as jwt.SignOptions);
+  
+  const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET as string, {
     expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
-  });
-
+  } as jwt.SignOptions);
+  
   return { accessToken, refreshToken };
 };
 
 export const verifyRefreshToken = (token: string): JwtPayload => {
-  return jwt.verify(token, process.env.JWT_REFRESH_SECRET!) as JwtPayload;
+  return jwt.verify(token, process.env.JWT_REFRESH_SECRET as string) as JwtPayload;
 };
